@@ -4,6 +4,8 @@ import re
 from collections import UserString
 from collections.abc import (
     Callable,
+    Iterable,
+    Iterator,
     Mapping,
     Sequence,
     Set,
@@ -12,16 +14,10 @@ from functools import (
     reduce,
     singledispatch,
 )
-from operator import (
-    itemgetter,
-    methodcaller,
-)
+from operator import itemgetter
+from typing import Any, ClassVar
 
-try:
-    # New in version 3.7
-    RePattern = re.Pattern
-except AttributeError:  # pragma: no cover
-    RePattern = type(re.compile(''))
+Item = tuple[Any, Any]
 
 
 class _Anything:
@@ -30,17 +26,17 @@ class _Anything:
     This is a singleton - there is only ever one of it.
     """
 
-    _singleton = None
+    _singleton: ClassVar['_Anything | None'] = None
 
-    def __new__(cls):
+    def __new__(cls) -> '_Anything':
         if _Anything._singleton is None:
             _Anything._singleton = super().__new__(cls)
         return _Anything._singleton
 
-    def __call__(self, _):
+    def __call__(self, _: Any) -> bool:
         return True
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return 'ANYTHING'
 
 
@@ -53,13 +49,13 @@ class _Something:
 
     __slots__ = ('a',)
 
-    def __init__(self, a):
+    def __init__(self, a: Any) -> None:
         self.a = a
 
-    def __call__(self, b):
+    def __call__(self, b: Any) -> bool:
         return self.a == b
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return repr(self.a)
 
 
@@ -71,71 +67,108 @@ class Match:
         'value',
     )
 
-    def __init__(self, key=anything, value=anything):
+    key: Callable[[Any], bool]
+    value: Callable[[Any], bool]
+
+    def __init__(self, key: Any = anything, value: Any = anything) -> None:
         self.key = key if callable(key) else _Something(key)
         self.value = value if callable(value) else _Something(value)
 
-    def __call__(self, key, value):
+    def __call__(self, key: Any, value: Any) -> bool:
         return self.key(key) and self.value(value)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f'{self.__class__.__name__}(key={self.key!r}, value={self.value!r})'
 
 
+class _Star(UserString):
+    pass
+
+
+class _GlobStar(UserString):
+    pass
+
+
 # Lookup constants.
-STAR = type('_Star', (UserString,), {})('*')
-GLOBSTAR = type('_GlobStar', (UserString,), {})('**')
+STAR = _Star('*')
+GLOBSTAR = _GlobStar('**')
 
 
-def lookup(data, *targets):
+def lookup(data: Any, *targets: Any) -> Iterator[Any]:
     """Lookup a matching `target` in `data`."""
     return map(itemgetter(1), lookup_target(targets, anything, data))
 
 
-lookup_data = singledispatch(lambda _: ())
-lookup_data.register(Mapping, methodcaller('items'))
-lookup_data.register(Sequence, enumerate)
-lookup_data.register(Set, lambda data: zip(data, data, strict=True))
-# A `str` is a `Sequence`, so register a separate handler.
-lookup_data.register(str, lambda _: ())
+@singledispatch
+def lookup_data(data: Any) -> Iterable[Item]:
+    return ()
 
-lookup_target = singledispatch(
-    lambda target, *i: lookup_target(Match(target), *i)
-)
-lookup_target.register(
-    str,
-    lambda target, *i: lookup_target(
-        STAR
-        if target == '*'
-        else GLOBSTAR
-        if target == '**'
-        else Match(re.sub(r'\\(\*)', r'\1', target)),
-        *i
-    )
-    if target
-    else (),
-)
-lookup_target.register(
-    Callable, lambda target, *i: lookup_target(Match(target), *i)
-)
-lookup_target.register(
-    Match, lambda target, _, v: (j for j in lookup_data(v) if target(*j))
-)
-lookup_target.register(
-    RePattern, lambda target, *i: lookup_target(target.match, *i)
-)
-lookup_target.register(
-    Sequence,
-    lambda target, *i: reduce(
+
+@lookup_data.register(Mapping)
+def _(data: Mapping[Any, Any]) -> Iterable[Item]:
+    return data.items()
+
+
+@lookup_data.register(Sequence)
+def _(data: Sequence[Any]) -> Iterable[Item]:
+    return enumerate(data)
+
+
+@lookup_data.register(Set)
+def _(data: Set[Any]) -> Iterable[Item]:
+    return zip(data, data, strict=True)
+
+
+# A `str` is a `Sequence`, so register a separate handler.
+@lookup_data.register(str)
+def _(data: str) -> Iterable[Item]:
+    return ()
+
+
+@singledispatch
+def lookup_target(target: Any, key: Any, value: Any) -> Iterable[Item]:
+    return lookup_target(Match(target), key, value)
+
+
+@lookup_target.register(str)
+def _(target: str, key: Any, value: Any) -> Iterable[Item]:
+    if not target:
+        return ()
+    if target == '*':
+        return lookup_target(STAR, key, value)
+    if target == '**':
+        return lookup_target(GLOBSTAR, key, value)
+    return lookup_target(Match(re.sub(r'\\(\*)', r'\1', target)), key, value)
+
+
+@lookup_target.register(Match)
+def _(target: Match, key: Any, value: Any) -> Iterable[Item]:
+    return (j for j in lookup_data(value) if target(*j))
+
+
+@lookup_target.register(re.Pattern)
+def _(target: re.Pattern[str], key: Any, value: Any) -> Iterable[Item]:
+    return lookup_target(target.match, key, value)
+
+
+@lookup_target.register(Sequence)
+def _(target: Sequence[Any], key: Any, value: Any) -> Iterable[Item]:
+    items: Iterable[Item] = ((key, value),)
+    return reduce(
         lambda j, t: (m for k in j for m in lookup_target(t, *k)),
         target,
-        (i,),
-    ),
-)
-lookup_target.register(type(STAR), lambda target, _, v: lookup_data(v))
-lookup_target.register(
-    type(GLOBSTAR),
-    lambda target, *i: (
-        (i, *(k for j in lookup_data(i[1]) for k in lookup_target(target, *j)))
-    ),
-)
+        items,
+    )
+
+
+@lookup_target.register(_Star)
+def _(target: _Star, key: Any, value: Any) -> Iterable[Item]:
+    return lookup_data(value)
+
+
+@lookup_target.register(_GlobStar)
+def _(target: _GlobStar, key: Any, value: Any) -> Iterable[Item]:
+    return (
+        (key, value),
+        *(k for j in lookup_data(value) for k in lookup_target(target, *j)),
+    )

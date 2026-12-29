@@ -25,6 +25,8 @@ check: $(VENV)
 	@$(RUN) ruff check .
 	@echo "==> Checking Python dependencies..."
 	@$(RUN) deptry .
+	@echo "==> Type checking Python code..."
+	@$(RUN) mypy
 
 .PHONY: test
 test: $(VENV)
