@@ -1,0 +1,123 @@
+[project]
+name = "lookuper"
+dynamic = ["version"]
+description = "Lookup nested data structures"
+authors = [
+    {name = "Marc Tardif", email = "marc@interunion.ca"},
+]
+readme = "README.rst"
+license = "MIT"
+keywords = ["lookup", "nested"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+requires-python = ">=3.12,<4.0"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/cr3/lookuper"
+
+[project.optional-dependencies]
+
+test = [
+    "coverage>=7.2.3,<8.0.0",
+    "more-itertools>=10.0.0,<11.0.0",
+    "pytest>=9.0.0,<10.0.0",
+]
+
+check = [
+    "deptry>=0.25.1,<1.0.0",
+    "lookuper[test]",
+    "ruff>=0.15.0,<1.0.0",
+]
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+local_scheme = "no-local-version"
+
+[tool.deptry]
+exclude = ['\.venv']
+ignore = ["DEP002"]
+
+[tool.ruff]
+line-length = 120
+fix = true
+
+[tool.ruff.lint]
+select = [
+    # flake8-2020
+    "YTT",
+    # flake8-bandit
+    "S",
+    # flake8-bugbear
+    "B",
+    # flake8-builtins
+    "A",
+    # flake8-comprehensions
+    "C4",
+    # flake8-debugger
+    "T10",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+    # mccabe
+    "C90",
+    # pycodestyle
+    "E", "W",
+    # pyflakes
+    "F",
+    # pygrep-hooks
+    "PGH",
+    # pyupgrade
+    "UP",
+    # ruff
+    "RUF",
+    # tryceratops
+    "TRY",
+]
+ignore = [
+    # LineTooLong
+    "E501",
+    # DoNotAssignLambda
+    "E731",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.pytest.ini_options]
+addopts = [
+    "--doctest-glob=*.rst",
+]
+testpaths = [
+    "tests",
+    "README.rst",
+]
+
+[tool.coverage.paths]
+source = [
+    "src/lookuper",
+    "*/*/site-packages/lookuper",
+]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+
+[tool.coverage.run]
+branch = true
+parallel = true
+source = [
+    "lookuper",
+]

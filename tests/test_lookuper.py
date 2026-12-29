@@ -2,17 +2,17 @@
 
 import re
 
+import pytest
+
 from lookuper import (
-    anything,
     GLOBSTAR,
     STAR,
+    Match,
+    anything,
     lookup,
     lookup_data,
     lookup_target,
-    Match,
 )
-
-import pytest
 
 
 def test_anything_new():
@@ -174,9 +174,6 @@ def test_lookup_data(data, expected):
 @pytest.mark.parametrize(
     'target, key, value, expected',
     [
-        # Default
-        ('a', None, {'a': 1}, [('a', 1)]),
-        ('b', None, {'a': 1}, []),
         # str
         ('a', None, {'a': 1}, [('a', 1)]),
         ('b', None, {'a': 1}, []),
