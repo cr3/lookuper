@@ -176,6 +176,7 @@ def test_lookup_data(data, expected):
     [
         # str
         ('a', None, {'a': 1}, [('a', 1)]),
+        ('', None, {'': 1}, []),
         ('b', None, {'a': 1}, []),
         ('*', None, {'a': 1}, [('a', 1)]),
         (r'\*', None, {'a': 1}, []),
