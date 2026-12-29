@@ -4,15 +4,6 @@
 .. image:: https://img.shields.io/pypi/pyversions/lookuper.svg
    :target: https://pypi.org/project/lookuper/
    :alt: Versions
-.. image:: https://travis-ci.org/cr3/lookuper.svg?branch=master
-   :target: https://travis-ci.org/cr3/lookuper/
-   :alt: Travis
-.. image:: https://codecov.io/github/cr3/lookuper/branch/master/graph/badge.svg
-   :target: https://codecov.io/github/cr3/lookuper/
-   :alt: Codecov
-.. image:: https://img.shields.io/badge/code%20style-black-000000.svg
-   :target: https://github.com/psf/black/
-   :alt: Black
 
 ``lookuper`` makes it easy to lookup a target in nested data structures. A
 lookup yields the values matching a target passed as an arguments list:

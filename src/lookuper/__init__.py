@@ -34,7 +34,7 @@ class _Anything:
 
     def __new__(cls):
         if _Anything._singleton is None:
-            _Anything._singleton = super(_Anything, cls).__new__(cls)
+            _Anything._singleton = super().__new__(cls)
         return _Anything._singleton
 
     def __call__(self, _):
@@ -79,9 +79,7 @@ class Match:
         return self.key(key) and self.value(value)
 
     def __repr__(self):
-        return '{cls}(key={key!r}, value={value!r})'.format(
-            cls=self.__class__.__name__, key=self.key, value=self.value,
-        )
+        return f'{self.__class__.__name__}(key={self.key!r}, value={self.value!r})'
 
 
 # Lookup constants.
@@ -97,7 +95,7 @@ def lookup(data, *targets):
 lookup_data = singledispatch(lambda _: ())
 lookup_data.register(Mapping, methodcaller('items'))
 lookup_data.register(Sequence, enumerate)
-lookup_data.register(Set, lambda data: zip(data, data))
+lookup_data.register(Set, lambda data: zip(data, data, strict=True))
 # A `str` is a `Sequence`, so register a separate handler.
 lookup_data.register(str, lambda _: ())
 
@@ -129,7 +127,7 @@ lookup_target.register(
 lookup_target.register(
     Sequence,
     lambda target, *i: reduce(
-        lambda j, t: (l for k in j for l in lookup_target(t, *k)),
+        lambda j, t: (m for k in j for m in lookup_target(t, *k)),
         target,
         (i,),
     ),
