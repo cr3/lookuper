@@ -1,9 +1,3 @@
-lookuper
-========
-
-.. image:: https://github.com/cr3/lookuper/actions/workflows/test.yml/badge.svg
-   :target: https://github.com/cr3/lookuper/actions/workflows/test.yml
-   :alt: Test
 .. image:: https://img.shields.io/pypi/v/lookuper.svg
    :target: https://pypi.org/project/lookuper/
    :alt: PyPI
