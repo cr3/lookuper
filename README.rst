@@ -77,7 +77,7 @@ mappings, sequences and sets. It can extended to support other types:
     ['type']
 
 Project information
-===================
+-------------------
 
 ``lookuper`` is released under the `MIT <https://choosealicense.com/licenses/mit/>`_ license,
 the code on `GitHub <https://github.com/cr3/lookuper>`_,
