@@ -194,7 +194,7 @@ def test_lookup_data(data, expected):
         (Match('b'), None, {'a': 1}, []),
         (Match(value=1), None, {'a': 1}, [('a', 1)]),
         (Match(value=2), None, {'a': 1}, []),
-        # RePattern
+        # re.Pattern
         (re.compile(r'\w'), None, {'a': 1}, [('a', 1)]),
         (re.compile(r'\d'), None, {'a': 1}, []),
         # Sequence

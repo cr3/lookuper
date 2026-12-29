@@ -18,7 +18,6 @@ from operator import itemgetter
 from typing import Any, ClassVar
 
 Item = tuple[Any, Any]
-RePattern = re.Pattern
 
 
 class _Anything:
